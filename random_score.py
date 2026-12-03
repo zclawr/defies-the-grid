@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 from collections import deque
 import matplotlib.animation as animation
 import util
+import os
 
 def get_neighbors(idx, grid):
     nbors = []
@@ -78,15 +79,22 @@ def parallelize_sequences(sequences):
         print(np.unique(sequence))
         T,H,W = sequence.shape
         out[:T,:H,:W] = out[:T,:H,:W] + sequence
+        out[T:,:,:] = out[T:,:,:] + sequence[-1,:,:]
     print(np.unique(out))
     return out
 
 if __name__ == '__main__':
-    sequence_a = random_dfs(util.load('./out/At8.png'), 32, 1, 42)
-    sequence_b = random_dfs(util.load('./out/Bt8.png'), 32, 2, 43)
-    sequence_c = random_dfs(util.load('./out/Ct8.png'), 32, 2, 44)
-    data = parallelize_sequences([sequence_a, sequence_b, sequence_c])
-    print('Done!')
+    if not os.path.exists('./out/animation.npy'):
+        sequence_a = random_dfs(util.load('./out/At8.png'), 64, 1, 42)
+        sequence_b = random_dfs(util.load('./out/Bt8.png'), 64, 2, 43)
+        sequence_c = random_dfs(util.load('./out/Ct8.png'), 64, 4, 44)
+        data = parallelize_sequences([sequence_a, sequence_b, sequence_c])
+    
+        np.save('./out/animation.npy', data)
+        print('Done!')
+    else:
+        data = np.load('./out/animation.npy')
+        print('Loaded!')
 
     fig, ax = plt.subplots()
     # Initialize with the first frame and fixed color limits
@@ -98,9 +106,9 @@ if __name__ == '__main__':
         ax.set_title(f"Frame {frame}")
         return [im]
 
-    # Keep a reference to `ani` so it isn't garbage-collected
+    interval = 5 * 60 * 1000 / len(data)
     ani = animation.FuncAnimation(
-        fig, update, frames=len(data), interval=240, blit=True
+        fig, update, frames=len(data), interval=interval, blit=True
     )
 
-    ani.save("animation.gif", writer="pillow", fps=20)
+    ani.save("./out/animation.gif", writer="pillow", fps=60)
