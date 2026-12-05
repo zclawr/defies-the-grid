@@ -9,7 +9,7 @@ _Six drones for six channels_. Finally, the lead guitar performance read the for
 
 
 ## Technical Documentation
-[This repository](https://github.com/zclawr/defies-the-grid) contains scripts for subsampling, animating, and analysing binary-thresholded score renders.
+The repository at https://github.com/zclawr/defies-the-grid contains scripts for subsampling, animating, and analysing binary-thresholded score renders.
 
 ``tile.py``: Performs square, or "tiled", subsampling of binary-thresholded image.
 
